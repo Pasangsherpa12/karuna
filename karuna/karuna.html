@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>someonepretty</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,700;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #030005;
+            --crimson: #af0000;
+            --glow: #ff4d6d;
+            --silver: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--silver);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; /* Locked until entrance */
+        }
+
+        /* --- Entrance --- */
+        #entrance {
+            position: fixed; inset: 0; background: radial-gradient(circle at center, #1a0000, #000);
+            z-index: 10000; display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .nebula-btn {
+            width: 150px; height: 150px; border-radius: 50%; background: var(--crimson);
+            box-shadow: 0 0 50px var(--glow); border: none; color: white;
+            font-family: 'Dancing Script'; font-size: 1.5rem; cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 0.8; } }
+
+        /* --- Side Journey Map --- */
+        #side-map {
+            position: fixed; right: 30px; top: 20%; height: 60%; width: 40px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            align-items: center; z-index: 1000; opacity: 0;
+        }
+        .map-dot { width: 10px; height: 10px; background: var(--silver); border-radius: 50%; transition: 0.3s; }
+        .map-dot.active { background: var(--glow); transform: scale(1.8); box-shadow: 0 0 15px var(--glow); }
+
+        /* --- Content Layout --- */
+        #main-wrapper { display: none; opacity: 0; }
+        section {
+            min-height: 100vh; width: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; padding: 50px; position: relative;
+        }
+
+        /* --- Organic Blob Shape (Instead of Rectangles) --- */
+        .blob-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            padding: 60px;
+            border-radius: 60% 40% 70% 30% / 40% 50% 60% 70%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 700px; width: 100%; text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            transition: border-radius 1s ease-in-out;
+            animation: morph 8s infinite alternate;
+        }
+        @keyframes morph {
+            0% { border-radius: 60% 40% 70% 30% / 40% 50% 60% 70%; }
+            100% { border-radius: 40% 60% 30% 70% / 60% 40% 70% 30%; }
+        }
+
+        h1, h2 { font-family: 'Playfair Display', serif; color: var(--silver); margin-bottom: 15px; }
+        .script { font-family: 'Dancing Script', cursive; color: var(--glow); font-size: 3rem; }
+
+        /* --- 3D Circle Photos --- */
+        .portal-photo {
+            width: 220px; height: 220px; border-radius: 50%;
+            margin: 0 auto 30px; border: 3px solid var(--glow);
+            padding: 8px; box-shadow: 0 0 30px rgba(255, 77, 109, 0.3);
+            perspective: 1000px;
+        }
+        .portal-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; transition: 0.5s; }
+
+        /* --- Medical Visuals --- */
+        .medical-dream { font-size: 5rem; color: white; filter: drop-shadow(0 0 20px var(--glow)); }
+
+        /* --- Bus Rebirth Animation --- */
+        .road-container { width: 100%; max-width: 400px; height: 4px; background: rgba(255,255,255,0.1); position: relative; margin: 40px 0; }
+        .bus-icon { position: absolute; left: 0; top: -40px; font-size: 2.5rem; animation: drive 6s infinite linear; }
+        @keyframes drive { 0% { left: 0; } 100% { left: 100%; } }
+
+        /* --- Puzzle --- */
+        .puzzle-box { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+        .tile {
+            width: 45px; height: 45px; background: rgba(255,255,255,0.1); border: 1px solid var(--glow);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .tile.selected { background: var(--glow); color: black; }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop><source src="Khat.mp3" type="audio/mp3"></audio>
+
+    <!-- Entrance -->
+    <div id="entrance">
+        <h2 class="script" style="margin-bottom: 20px; color: white;">To someone pretty...</h2>
+        <button class="nebula-btn" onclick="reveal()">Touch my Heart</button>
+    </div>
+
+    <!-- Tracker -->
+    <div id="side-map">
+        <div class="map-dot active"></div>
+        <div class="map-dot"></div>
+        <div class="map-dot"></div>
+        <div class="map-dot"></div>
+        <div class="map-dot"></div>
+        <div class="map-dot"></div>
+        <div class="map-dot"></div>
+        <div class="map-dot"></div>
+    </div>
+
+    <!-- Main -->
+    <div id="main-wrapper">
+        
+        <!-- Sec 1: Intro -->
+        <section id="s0">
+            <div class="blob-card">
+                <p style="letter-spacing: 3px; font-size: 0.8rem; opacity: 0.7;">From <I>Pasang Sherpa</I></p>
+                <h1>For my most precious one.</h1>
+                <p class="script">You are the dream I never want to wake up from.</p>
+            </div>
+        </section>
+
+        <!-- Sec 2: Class 12 -->
+        <section id="s1">
+            <div class="blob-card">
+                <div class="portal-photo"><img src="tasbir1.jpeg"></div>
+                <h2>A Hardworking Girl </h2>
+                <p>I know it isn't easy, but seeing your dedication inspires me every day. Wish you get all you want.</p>
+            </div>
+        </section>
+
+        <!-- Sec 3: Rebirth Bus -->
+        <section id="s2">
+            <div class="blob-card">
+                <h2><i>Wish </i></h2>
+                <div class="road-container">
+                    <div class="bus-icon">🚌</div>
+                </div>
+                <p>If there is another life, I wish to trvael in the same bus. To travel on that  bus together, every single day. i will remember that all life.</p>
+            </div>
+        </section>
+
+        <!-- Sec 4: Doctor Vision -->
+        <section id="s3">
+            <div class="blob-card">
+                <h2> Doctor 🩺</h2>
+                <div class="medical-dream">Dr.Karuna</div>
+                <p style="margin-top: 20px;">I wish to see you wearing that white coat. You have the heart and the strength to fulfill everything you want.</p>
+            </div>
+        </section>
+
+        <!-- Sec 5: Bouquet -->
+        <section id="s4">
+            <div class="blob-card">
+                <h2 class="script">Flowers for You 💐</h2>
+                <div style="font-size: 5rem;">💐 🌸 🌹</div>
+                <p>These  flowers are a symbol of my care. I'll always be praying for your happiness.</p>
+            </div>
+        </section>
+
+        <!-- Sec 6: Puzzle -->
+        <section id="s5">
+            <div class="blob-card">
+                <h2> 🔐</h2>
+                <p>Unscramble what you are to me:</p>
+                <div class="puzzle-box" id="p-box"></div>
+                <p style="margin-top: 15px; font-size: 0.8rem; color: var(--glow);">Hint: S-P-E-C-I-A-L</p>
+            </div>
+        </section>
+
+        <!-- Sec 7: Cake Celebration -->
+        <section id="s6">
+            <div class="blob-card">
+                <h1 class="script">Celebrate !! 🎉</h1>
+                <div style="font-size: 6rem; cursor: pointer;" onclick="celebrate()">🎂</div>
+                <p>You deserve all the sweetness in the world.</p>
+            </div>
+        </section>
+
+        <!-- Sec 8: Final Message -->
+        <section id="s7">
+            <div class="blob-card">
+                <h1>4.0 </h1>
+                <p style="font-size: 1.2rem;">My SOMEONE, my inspiration... I really wanna see that 4.0 in your result of the exam !!!1</p>
+                <div style="font-size: 3rem; margin-top: 20px;">❤️ 🩺 🎓</div>
+                <button onclick="window.scrollTo(0,0)" style="margin-top: 30px; background: none; border: 1px solid white; color: white; padding: 10px 20px; border-radius: 50px; cursor: pointer;">Back to Start</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 1. Reveal Content
+        function reveal() {
+            gsap.to("#entrance", { y: "-100%", duration: 1.2, ease: "power4.inOut", onComplete: () => {
+                document.getElementById('entrance').style.display = 'none';
+                document.getElementById('main-wrapper').style.display = 'block';
+                document.body.style.overflow = 'auto';
+                gsap.to("#main-wrapper", { opacity: 1, duration: 1 });
+                gsap.to("#side-map", { opacity: 1, duration: 1 });
+                document.getElementById('bgMusic').play();
+                initPuzzle();
+            }});
+        }
+
+        // 2. Puzzle Logic
+        const correct = "SPECIAL";
+        let guess = "";
+        const letters = ["P", "E", "C","A", "S", "I", "L"];
+        function initPuzzle() {
+            const box = document.getElementById('p-box');
+            letters.sort(() => Math.random() - 0.5).forEach(l => {
+                const d = document.createElement('div');
+                d.className = 'tile'; d.innerText = l;
+                d.onclick = () => {
+                    if(!d.classList.contains('selected')) {
+                        d.classList.add('selected');
+                        guess += l;
+                        if(guess.length === 7) {
+                            if(guess === correct) {
+                                confetti();
+                                box.innerHTML = "<h2 class='script'>Correct! My special ❤️</h2>";
+                            } else {
+                                guess = "";
+                                document.querySelectorAll('.tile').forEach(t => t.classList.remove('selected'));
+                            }
+                        }
+                    }
+                };
+                box.appendChild(d);
+            });
+        }
+
+        // 3. Side Tracker
+        const sections = document.querySelectorAll('section');
+        const dots = document.querySelectorAll('.map-dot');
+        window.addEventListener('scroll', () => {
+            let current = 0;
+            sections.forEach((s, i) => { if(pageYOffset >= s.offsetTop - 100) current = i; });
+            dots.forEach((d, i) => d.classList.toggle('active', i === current));
+        });
+
+        // 4. Parallax Photo
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 25;
+            const y = (window.innerHeight / 2 - e.pageY) / 25;
+            gsap.to(".portal-photo img", { rotateY: x, rotateX: -y, duration: 0.5 });
+        });
+
+        // 5. Section Animations
+        gsap.utils.toArray(".blob-card").forEach(card => {
+            gsap.from(card, { scrollTrigger: card, scale: 0.8, opacity: 0, duration: 1.5 });
+        });
+
+        function celebrate() { confetti({ particleCount: 200, spread: 80 }); }
+    </script>
+</body>
+</html>
